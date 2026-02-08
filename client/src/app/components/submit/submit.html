@@ -1,0 +1,649 @@
+<!-- Main Content -->
+<section class="min-h-screen pt-24 pb-16 bg-white relative overflow-hidden">
+    <!-- Background Decorative Elements -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <!-- Primary Theme (Lost) -->
+        <div class="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-gradient-to-br from-primary/5 to-primary-light/5 blur-3xl transition-all duration-700" 
+             [class.opacity-100]="selectedReportType === 'lost'"
+             [class.opacity-0]="selectedReportType !== 'lost'"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 rounded-full bg-gradient-to-tr from-primary/5 to-primary-light/5 blur-3xl transition-all duration-700"
+             [class.opacity-100]="selectedReportType === 'lost'"
+             [class.opacity-0]="selectedReportType !== 'lost'"></div>
+        
+        <!-- Secondary Theme (Found) -->
+        <div class="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-gradient-to-br from-secondary/5 to-accent/5 blur-3xl transition-all duration-700"
+             [class.opacity-100]="selectedReportType === 'found'"
+             [class.opacity-0]="selectedReportType !== 'found'"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 rounded-full bg-gradient-to-tr from-secondary/5 to-accent/5 blur-3xl transition-all duration-700"
+             [class.opacity-100]="selectedReportType === 'found'"
+             [class.opacity-0]="selectedReportType !== 'found'"></div>
+        
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full transition-all duration-700"
+             [class]="selectedReportType === 'lost' ? 'bg-primary/5' : 'bg-secondary/5'"
+             [class.opacity-50]="selectedReportType === 'lost'"
+             [class.opacity-30]="selectedReportType !== 'lost'"></div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 relative z-10">
+        <!-- Header Section -->
+        <div class="text-center mb-12">
+            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full mb-8 relative overflow-hidden transition-all duration-500"
+                 [class]="selectedReportType === 'lost' ? 
+                           'bg-gradient-to-br from-primary/10 to-primary-light/10' : 
+                           'bg-gradient-to-br from-secondary/10 to-accent/10'">
+                <div class="absolute inset-0 transition-all duration-500"
+                     [class]="selectedReportType === 'lost' ? 
+                               'bg-gradient-to-br from-primary/20 to-primary-light/20 opacity-0 hover:opacity-100' : 
+                               'bg-gradient-to-br from-secondary/20 to-accent/20 opacity-0 hover:opacity-100'"></div>
+                <!-- Search Icon for Lost / Heart Icon for Found -->
+                <svg class="w-12 h-12 relative z-10 transition-all duration-500" 
+                     [class.text-primary]="selectedReportType === 'lost'"
+                     [class.text-secondary]="selectedReportType === 'found'"
+                     fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path *ngIf="selectedReportType === 'lost'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    <path *ngIf="selectedReportType === 'found'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                </svg>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-text-primary mb-4">
+                Report 
+                <span class="relative">
+                    <span class="transition-all duration-500"
+                          [class.text-primary]="selectedReportType === 'lost'"
+                          [class.text-secondary]="selectedReportType === 'found'">
+                        {{selectedReportType === 'lost' ? 'Lost' : 'Found'}}
+                    </span>
+                    <span class="absolute -bottom-2 left-0 w-full h-2 rounded-full transition-all duration-500"
+                          [class]="selectedReportType === 'lost' ? 'bg-primary/10' : 'bg-secondary/10'"></span>
+                </span>
+                Item
+            </h1>
+            <p class="text-lg text-text-secondary max-w-2xl mx-auto">
+                {{selectedReportType === 'lost' ? 
+                  'Fill in the details below to help our community find your lost belongings.' : 
+                  'Help reunite found items with their owners by providing details below.'}}
+            </p>
+        </div>
+
+        <!-- Toggle Buttons -->
+        <div class="flex justify-center mb-12">
+            <div class="inline-flex bg-gray-100 rounded-xl p-1 border border-gray-200">
+                <button 
+                    (click)="selectReportType('lost')"
+                    class="px-8 py-3 rounded-lg font-semibold transition-all duration-300 flex items-center gap-3"
+                    [class]="selectedReportType === 'lost' ? 
+                              'bg-white text-primary shadow-md' : 
+                              'text-gray-600 hover:text-gray-900 hover:bg-gray-50'">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    Lost Item
+                </button>
+                <button 
+                    (click)="selectReportType('found')"
+                    class="px-8 py-3 rounded-lg font-semibold transition-all duration-300 flex items-center gap-3"
+                    [class]="selectedReportType === 'found' ? 
+                              'bg-white text-secondary shadow-md' : 
+                              'text-gray-600 hover:text-gray-900 hover:bg-gray-50'">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                    Found Item
+                </button>
+            </div>
+        </div>
+
+        <!-- Form Container -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden transition-all duration-500">
+            <!-- Form Header -->
+            <div class="relative overflow-hidden transition-all duration-500"
+                 [class]="selectedReportType === 'lost' ? 
+                           'bg-gradient-to-r from-primary/5 to-primary-light/5' : 
+                           'bg-gradient-to-r from-secondary/5 to-accent/5'">
+                <div class="absolute top-0 right-0 w-32 h-32 rounded-full -mr-16 -mt-16 transition-all duration-500"
+                     [class]="selectedReportType === 'lost' ? 'bg-primary/5' : 'bg-secondary/5'"></div>
+                <div class="relative z-10 p-8">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-xl shadow-lg flex items-center justify-center text-xl transition-all duration-500"
+                             [class]="selectedReportType === 'lost' ? 
+                                       'bg-gradient-to-br from-primary to-primary-light text-white' : 
+                                       'bg-gradient-to-br from-secondary to-accent text-white'">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path *ngIf="selectedReportType === 'lost'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                <path *ngIf="selectedReportType === 'found'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-text-primary transition-all duration-500"
+                                [class]="selectedReportType === 'lost' ? 'text-primary' : 'text-secondary'">
+                                {{selectedReportType === 'lost' ? 'Lost' : 'Found'}} Item Details
+                            </h2>
+                            <p class="text-text-secondary">
+                                {{selectedReportType === 'lost' ? 
+                                  'Please provide accurate information to help identify your item' : 
+                                  'Thank you for helping return this item to its owner'}}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lost Item Form -->
+            <form *ngIf="selectedReportType === 'lost'" [formGroup]="lostItemForm" (ngSubmit)="onLostSubmit()" class="p-8 space-y-8">
+                <!-- Basic Information Section -->
+                <div>
+                    <h3 class="text-xl font-semibold text-text-primary mb-6 pb-2 border-b border-gray-100 flex items-center">
+                        <svg class="w-5 h-5 text-primary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Basic Information
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-3">
+                            <label class="block text-sm font-semibold text-text-primary">
+                                Item Name <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="text" 
+                                    formControlName="title"
+                                    placeholder="e.g., Blue Samsonite Backpack"
+                                    class="w-full px-4 py-3 pl-10 rounded-lg border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50/50"
+                                >
+                                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                                </svg>
+                            </div>
+                            <p *ngIf="lostItemForm.get('title')?.invalid && lostItemForm.get('title')?.touched" 
+                               class="text-red-500 text-sm mt-1 flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Required
+                            </p>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <label class="block text-sm font-semibold text-text-primary">
+                                Category <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <select 
+                                    formControlName="category"
+                                    class="w-full px-4 py-3 pl-10 rounded-lg border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50/50 appearance-none"
+                                >
+                                    <option value="" disabled selected>Select Category</option>
+                                    <option *ngFor="let cat of categories" [value]="cat.value">{{cat.label}}</option>
+                                </select>
+                                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                                </svg>
+                                <svg class="w-5 h-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description Section -->
+                <div>
+                    <h3 class="text-xl font-semibold text-text-primary mb-6 pb-2 border-b border-gray-100 flex items-center">
+                        <svg class="w-5 h-5 text-primary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Description
+                    </h3>
+                    <div class="space-y-3">
+                        <label class="block text-sm font-semibold text-text-primary">
+                            Item Description <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <textarea 
+                                formControlName="description"
+                                rows="4"
+                                placeholder="Describe your item in detail. Include brand, color, size, unique features, serial numbers, and any distinguishing marks..."
+                                class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none bg-gray-50/50"
+                            ></textarea>
+                            <div class="absolute bottom-3 right-3 text-xs text-gray-400">
+                                <span id="lostCharCount">0</span>/500
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lost Details Section -->
+                <div>
+                    <h3 class="text-xl font-semibold text-text-primary mb-6 pb-2 border-b border-gray-100 flex items-center">
+                        <svg class="w-5 h-5 text-primary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Lost Details
+                    </h3>
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="space-y-3">
+                            <label class="block text-sm font-semibold text-text-primary">
+                                Date Lost <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="date" 
+                                    formControlName="dateLost"
+                                    class="w-full px-4 py-3 pl-10 rounded-lg border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50/50"
+                                >
+                                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <label class="block text-sm font-semibold text-text-primary">
+                                Approximate Time
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="time" 
+                                    formControlName="timeLost"
+                                    class="w-full px-4 py-3 pl-10 rounded-lg border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50/50"
+                                >
+                                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <label class="block text-sm font-semibold text-text-primary">
+                                Location <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="text" 
+                                    formControlName="location"
+                                    placeholder="e.g., Library 3rd Floor"
+                                    class="w-full px-4 py-3 pl-10 rounded-lg border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50/50"
+                                >
+                                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Photo Upload Section -->
+                <div>
+                    <h3 class="text-xl font-semibold text-text-primary mb-6 pb-2 border-b border-gray-100 flex items-center">
+                        <svg class="w-5 h-5 text-primary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Photos (Optional)
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="relative group">
+                            <input 
+                                type="file" 
+                                id="lostFileInput"
+                                (change)="onFileSelected($event, 'lost')"
+                                accept="image/*"
+                                multiple
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                            >
+                            <div class="border-2 border-dashed border-gray-200 rounded-xl p-10 text-center transition-all duration-300 group-hover:border-primary group-hover:bg-primary/5 relative overflow-hidden">
+                                <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-primary-light/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                <div class="relative z-10">
+                                    <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                                        <svg class="w-10 h-10 text-gray-400 group-hover:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-lg font-semibold text-text-primary mb-2">Upload Photos</p>
+                                    <p class="text-sm text-text-secondary">Drag & drop or click to upload</p>
+                                    <p class="text-xs text-gray-500 mt-2">Up to 5 photos (JPG, PNG, max 5MB each)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image Previews -->
+                        <div *ngIf="lostPhotoPreviews.length > 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                            <div *ngFor="let preview of lostPhotoPreviews; let i = index" 
+                                 class="relative group aspect-square rounded-lg overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition-shadow">
+                                <img [src]="preview" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-3">
+                                    <button 
+                                        type="button" 
+                                        (click)="removePhoto('lost', i)"
+                                        class="w-10 h-10 rounded-full bg-white text-red-500 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center shadow-lg"
+                                    >
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Section -->
+                <div class="pt-8 border-t border-gray-100">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                        <div class="flex items-center gap-2 text-text-secondary text-sm">
+                            <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                            </svg>
+                            <span>Your information is secure and will only be shared with verified finders</span>
+                        </div>
+                        <button 
+                            type="submit" 
+                            [disabled]="lostItemForm.invalid"
+                            class="px-8 py-4 bg-gradient-to-r from-primary to-primary-light text-white font-bold rounded-xl hover:from-primary-dark hover:to-primary disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center gap-3 min-w-[200px] justify-center"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                            </svg>
+                            Submit Lost Report
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Found Item Form -->
+            <form *ngIf="selectedReportType === 'found'" [formGroup]="foundItemForm" (ngSubmit)="onFoundSubmit()" class="p-8 space-y-8">
+                <!-- Basic Information Section -->
+                <div>
+                    <h3 class="text-xl font-semibold text-text-primary mb-6 pb-2 border-b border-gray-100 flex items-center">
+                        <svg class="w-5 h-5 text-secondary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Basic Information
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-3">
+                            <label class="block text-sm font-semibold text-text-primary">
+                                Item Name <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="text" 
+                                    formControlName="title"
+                                    placeholder="e.g., Black Wallet, iPhone 13"
+                                    class="w-full px-4 py-3 pl-10 rounded-lg border border-gray-200 focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all bg-gray-50/50"
+                                >
+                                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                                </svg>
+                            </div>
+                            <p *ngIf="foundItemForm.get('title')?.invalid && foundItemForm.get('title')?.touched" 
+                               class="text-red-500 text-sm mt-1 flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Required
+                            </p>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <label class="block text-sm font-semibold text-text-primary">
+                                Category <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <select 
+                                    formControlName="category"
+                                    class="w-full px-4 py-3 pl-10 rounded-lg border border-gray-200 focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all bg-gray-50/50 appearance-none"
+                                >
+                                    <option value="" disabled selected>Select Category</option>
+                                    <option *ngFor="let cat of categories" [value]="cat.value">{{cat.label}}</option>
+                                </select>
+                                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                                </svg>
+                                <svg class="w-5 h-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description Section -->
+                <div>
+                    <h3 class="text-xl font-semibold text-text-primary mb-6 pb-2 border-b border-gray-100 flex items-center">
+                        <svg class="w-5 h-5 text-secondary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Description
+                    </h3>
+                    <div class="space-y-3">
+                        <label class="block text-sm font-semibold text-text-primary">
+                            Item Description <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <textarea 
+                                formControlName="description"
+                                rows="4"
+                                placeholder="Describe the found item in detail. Include brand, color, size, unique features, and any identifying marks..."
+                                class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all resize-none bg-gray-50/50"
+                            ></textarea>
+                            <div class="absolute bottom-3 right-3 text-xs text-gray-400">
+                                <span id="foundCharCount">0</span>/500
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Found Details Section -->
+                <div>
+                    <h3 class="text-xl font-semibold text-text-primary mb-6 pb-2 border-b border-gray-100 flex items-center">
+                        <svg class="w-5 h-5 text-secondary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Found Details
+                    </h3>
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="space-y-3">
+                            <label class="block text-sm font-semibold text-text-primary">
+                                Date Found <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="date" 
+                                    formControlName="dateFound"
+                                    class="w-full px-4 py-3 pl-10 rounded-lg border border-gray-200 focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all bg-gray-50/50"
+                                >
+                                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <label class="block text-sm font-semibold text-text-primary">
+                                Approximate Time
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="time" 
+                                    formControlName="timeFound"
+                                    class="w-full px-4 py-3 pl-10 rounded-lg border border-gray-200 focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all bg-gray-50/50"
+                                >
+                                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <label class="block text-sm font-semibold text-text-primary">
+                                Location Found <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="text" 
+                                    formControlName="location"
+                                    placeholder="e.g., Library 3rd Floor"
+                                    class="w-full px-4 py-3 pl-10 rounded-lg border border-gray-200 focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all bg-gray-50/50"
+                                >
+                                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Photo Upload Section -->
+                <div>
+                    <h3 class="text-xl font-semibold text-text-primary mb-6 pb-2 border-b border-gray-100 flex items-center">
+                        <svg class="w-5 h-5 text-secondary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Photos (Optional)
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="relative group">
+                            <input 
+                                type="file" 
+                                id="foundFileInput"
+                                (change)="onFileSelected($event, 'found')"
+                                accept="image/*"
+                                multiple
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                            >
+                            <div class="border-2 border-dashed border-gray-200 rounded-xl p-10 text-center transition-all duration-300 group-hover:border-secondary group-hover:bg-secondary/5 relative overflow-hidden">
+                                <div class="absolute inset-0 bg-gradient-to-br from-secondary/5 to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                <div class="relative z-10">
+                                    <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                                        <svg class="w-10 h-10 text-gray-400 group-hover:text-secondary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-lg font-semibold text-text-primary mb-2">Upload Photos</p>
+                                    <p class="text-sm text-text-secondary">Drag & drop or click to upload</p>
+                                    <p class="text-xs text-gray-500 mt-2">Up to 5 photos (JPG, PNG, max 5MB each)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image Previews -->
+                        <div *ngIf="foundPhotoPreviews.length > 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                            <div *ngFor="let preview of foundPhotoPreviews; let i = index" 
+                                 class="relative group aspect-square rounded-lg overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition-shadow">
+                                <img [src]="preview" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-3">
+                                    <button 
+                                        type="button" 
+                                        (click)="removePhoto('found', i)"
+                                        class="w-10 h-10 rounded-full bg-white text-red-500 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center shadow-lg"
+                                    >
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information Section -->
+                <div>
+                    <h3 class="text-xl font-semibold text-text-primary mb-6 pb-2 border-b border-gray-100 flex items-center">
+                        <svg class="w-5 h-5 text-secondary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        Your Contact Information
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-3">
+                            <label class="block text-sm font-semibold text-text-primary">
+                                Your Name <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="text" 
+                                    formControlName="name"
+                                    placeholder="John Doe"
+                                    class="w-full px-4 py-3 pl-10 rounded-lg border border-gray-200 focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all bg-gray-50/50"
+                                >
+                                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <label class="block text-sm font-semibold text-text-primary">
+                                Your Email <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="email" 
+                                    formControlName="email"
+                                    placeholder="you@example.com"
+                                    class="w-full px-4 py-3 pl-10 rounded-lg border border-gray-200 focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all bg-gray-50/50"
+                                >
+                                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Section -->
+                <div class="pt-8 border-t border-gray-100">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                        <div class="flex items-center gap-2 text-text-secondary text-sm">
+                            <svg class="w-5 h-5 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                            </svg>
+                            <span>Your contact information will only be shared with the item owner</span>
+                        </div>
+                        <button 
+                            type="submit" 
+                            [disabled]="foundItemForm.invalid"
+                            class="px-8 py-4 bg-gradient-to-r from-secondary to-accent text-white font-bold rounded-xl hover:from-secondary-dark hover:to-accent disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center gap-3 min-w-[200px] justify-center"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Submit Found Report
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Help Text -->
+        <div class="mt-12 text-center">
+            <div class="inline-flex items-center gap-6 text-text-secondary text-sm bg-gray-50/50 rounded-full px-6 py-3">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 transition-all duration-500"
+                         [class.text-primary]="selectedReportType === 'lost'"
+                         [class.text-secondary]="selectedReportType === 'found'" 
+                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Need help? Contact support</span>
+                </div>
+                <div class="w-1 h-1 rounded-full bg-gray-300"></div>
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 transition-all duration-500"
+                         [class.text-primary]="selectedReportType === 'lost'"
+                         [class.text-secondary]="selectedReportType === 'found'"
+                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Reports are active for 30 days</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

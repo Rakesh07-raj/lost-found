@@ -1,0 +1,96 @@
+<div class="min-h-screen bg-white pt-30 pb-16">
+  <!-- Decorative Background Elements -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute top-0 left-0 w-96 h-96 bg-gradient-to-br from-primary/5 to-transparent rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 bg-gradient-to-tl from-secondary/5 to-transparent rounded-full blur-3xl translate-x-1/2 translate-y-1/2"></div>
+  </div>
+
+  <div class="relative max-w-7xl mx-auto px-4">
+
+    <!-- Header -->
+    <div class="mb-12">
+      <button 
+        (click)="goBack()"
+        class="group mb-8 px-5 py-2.5 rounded-xl border border-gray-200 hover:border-primary hover:bg-primary/5 transition-all inline-flex items-center gap-3 hover:shadow-sm">
+        <svg class="w-4 h-4 text-gray-600 group-hover:text-primary transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        <span class="text-sm font-semibold text-gray-700 group-hover:text-primary">
+          Back to Lost & Found
+        </span>
+      </button>
+
+      <div class="text-center mb-8">
+        <h1 class="text-5xl md:text-6xl font-black text-text-primary mb-4">
+          Lost <span class="text-primary">Items</span> Directory
+        </h1>
+        <p class="text-xl text-text-secondary max-w-2xl mx-auto">
+          Browse through all reported lost items and help reunite them with their owners
+        </p>
+      </div>
+    </div>
+
+    <!-- Items Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div 
+        *ngFor="let item of filteredItems" 
+        (click)="navigateToDetail(item.id)"
+        class="group relative bg-white rounded-2xl border border-gray-100 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 cursor-pointer overflow-hidden">
+
+        <!-- Image -->
+        <div class="h-52 bg-gradient-to-br from-red-50 to-red-100 relative overflow-hidden">
+          <img
+            
+                   *ngIf="item.photos && item.photos.length > 0"
+                    [src]="'http://localhost:3000/' + item.photos![0]"
+                     [alt]="item.title"
+                    class="w-full h-full object-cover"
+                     loading="lazy"
+                  (error)="item.photos = []"
+          />
+
+          <div class="absolute bottom-4 right-4">
+            <span class="px-3 py-1 bg-black/70 text-white text-xs rounded-full">
+              {{ formatTimeAgo(item.createdAt) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="p-6">
+          <h3 class="text-xl font-bold text-text-primary mb-3">
+            {{ item.title }}
+          </h3>
+
+          <p class="text-text-secondary text-sm mb-5 line-clamp-2">
+            {{ item.description }}
+          </p>
+
+          <div class="mt-6 pt-6 border-t border-gray-100">
+            <button
+              (click)="navigateToDetail(item.id); $event.stopPropagation()"
+              class="w-full px-4 py-3 bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200 text-red-700 font-bold rounded-xl transition-all flex items-center justify-center gap-3 hover:shadow-md">
+              <span>View Details</span>
+              <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredItems.length === 0" class="text-center py-20">
+      <h3 class="text-3xl font-bold text-text-primary mb-4">
+        No Lost Items Found
+      </h3>
+      <button
+        (click)="resetFilters()"
+        class="px-8 py-4 bg-red-600 text-white font-bold rounded-xl">
+        Reset Filters
+      </button>
+    </div>
+
+  </div>
+</div>

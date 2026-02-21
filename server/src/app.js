@@ -7,7 +7,8 @@ const PORT = process.env.PORT || 3000;
 const router = require('./routes/index');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
-const adminRoutes = require('./routes/admin-routes');
+// const adminRoutes = require('./routes/admin-routes');
+const itemsRoute = require('./routes/items');
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -17,7 +18,7 @@ app.use(cors({
     credentials: true
 }))
 
-app.use('/api/admin', adminRoutes);
+// app.use('/api/admin', adminRoutes);
 
 // Serve uploaded files statically
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
@@ -29,6 +30,10 @@ app.get("/", async (req, res) => {  //Testing Route for server
 })
 
 app.use('/api', router)
+
+
+
+// app.use('/api/items', itemsRoute);
 
 
 app.listen(PORT, () => console.log(`Server Started At PORT : ${PORT}`));

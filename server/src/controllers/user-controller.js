@@ -1,58 +1,134 @@
 const User = require("../models/user-model");
 const { generateTokenAndSendCookie } = require("../utils/auth");
 
+
+// 🔐 FIXED ADMIN CREDENTIALS
+const ADMIN_EMAIL = "admin@gmail.com";
+const ADMIN_PASSWORD = "admin123456";
+
+
+// ==============================
+// 📝 USER SIGNUP
+// ==============================
 const handleUserSignUp = async (req, res) => {
     try {
         const { name, email, password } = req.body;
-        const isAlreadyUser = await User.findOne({ email });
 
-        if (isAlreadyUser) {
-            return res.status(400).json({ msg: "User Already There. Please Login!" });
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {
+            return res.status(400).json({ msg: "User already exists!" });
         }
 
-        const createdUser = await User.create({ name, email, password });
-        const { password: _, ...userWithoutPwd } = createdUser.toObject();
-        generateTokenAndSendCookie(createdUser, res);
+        const user = await User.create({
+            name,
+            email,
+            password,
+        });
 
-        return res.status(201).json({ msg: "User Signup Successfully!", user: userWithoutPwd });
+        return res.status(201).json({
+            msg: "Signup successful",
+            user: {
+                _id: user._id,
+                name: user.name,
+                email: user.email,
+                role: "user"
+            }
+        });
 
     } catch (err) {
-        console.log(err)
-        return res.status(500).json({ error: err.msg })
+        console.error(err);
+        return res.status(500).json({
+            msg: `Internal Server Error : ${err.message}`
+        });
     }
-}
-const handleUserSignIn = async (req, res) => {
-    const { email, password } = req.body;
-    const user = await User.findOne({ email });
-
-    if (!user) return res.status(400).json({ msg: "User not found!" });
-
-    const verified = await user.verifyPassword(password);
-    if (!verified) return res.status(400).json({ msg: "Wrong password!" });
-
-    const { password: _, ...userWithoutPwd } = user.toObject();
-
-
-
-    generateTokenAndSendCookie(user, res);
-    return res.status(200).json({ msg: `User Signin successful`, user: userWithoutPwd });
 };
 
 
 
+// ==============================
+// 🔐 USER SIGNIN (ADMIN + USER)
+// ==============================
+const handleUserSignIn = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        // 🔥 1️⃣ ADMIN LOGIN (FIXED)
+        if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+
+            const adminUser = {
+                _id: "64f000000000000000000001",
+                name: "Admin",
+                email: ADMIN_EMAIL,
+                role: "admin"
+            };
+
+            generateTokenAndSendCookie(adminUser, res);
+
+            return res.status(200).json({
+                msg: "Admin Signin successful",
+                user: adminUser
+            });
+        }
+
+        // 👤 2️⃣ NORMAL USER LOGIN (UNCHANGED)
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.status(400).json({ msg: "User not found!" });
+        }
+
+        const isMatch = await user.verifyPassword(password);
+        if (!isMatch) {
+            return res.status(400).json({ msg: "Wrong password!" });
+        }
+
+        generateTokenAndSendCookie(user, res);
+
+        return res.status(200).json({
+            msg: "User Signin successful",
+            user: {
+                _id: user._id,
+                name: user.name,
+                email: user.email,
+                role: "user"
+            }
+        });
+
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({
+            msg: `Internal Server Error : ${err.message}`
+        });
+    }
+};
+
+
+
+// ==============================
+// 👤 GET CURRENT USER
+// ==============================
 const handleGetCurrentUser = async (req, res) => {
     try {
-        const { email } = req.user;
+        if (!req.user) {
+            return res.status(401).json({ msg: "Unauthorized" });
+        }
 
-        const user = await User.findOne({ email }).select('-password ');
-        return res.status(200).json({ msg: `Welcome Back ${user.name}`, user });
+        return res.status(200).json({
+            user: req.user
+        });
 
     } catch (err) {
-        return res.status(500).json({ msg: err.msg })
+        console.error(err);
+        return res.status(500).json({
+            msg: `Internal Server Error : ${err.message}`
+        });
     }
 };
 
 
+
+// ==============================
+// 🚪 LOGOUT USER
+// ==============================
 const handleLogoutUser = async (req, res) => {
     try {
         res.clearCookie("auth_token", {
@@ -61,14 +137,23 @@ const handleLogoutUser = async (req, res) => {
             sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         });
 
-        return res.status(200).json({ msg: "User LogOut Successfully!" });
+        return res.status(200).json({
+            msg: "Logout successful"
+        });
+
     } catch (err) {
-        console.log(err);
-        return res.status(500).json({ msg: `Internal Server Error : ${err.message}` })
+        console.error(err);
+        return res.status(500).json({
+            msg: `Internal Server Error : ${err.message}`
+        });
     }
-}
+};
+
+
 
 module.exports = {
-    handleGetCurrentUser, handleUserSignIn, handleUserSignUp,
+    handleUserSignUp,
+    handleUserSignIn,
+    handleGetCurrentUser,
     handleLogoutUser
-}
+};

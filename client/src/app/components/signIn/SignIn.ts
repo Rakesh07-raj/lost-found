@@ -7,12 +7,10 @@ import {
   Validators,
 } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
-import { CommonModule, NgIf } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
   ArrowRight,
-  Box,
-  CheckCircle,
   Eye,
   Key,
   LUCIDE_ICONS,
@@ -31,7 +29,13 @@ import { addUser } from '../../../store/user.store';
 @Component({
   selector: 'app-signIn',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    LucideAngularModule,
+    ReactiveFormsModule,
+  ],
   templateUrl: './SignIn.html',
   styleUrls: ['./SignIn.css'],
   providers: [
@@ -62,7 +66,10 @@ export class SignIn {
 
   loginForm: FormGroup = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', [Validators.required, Validators.minLength(6)]),
+    password: new FormControl('', [
+      Validators.required,
+      Validators.minLength(6),
+    ]),
   });
 
   togglePasswordVisibility() {
@@ -78,25 +85,36 @@ export class SignIn {
     this.isSubmitting.set(true);
 
     this.http
-      .post('http://localhost:3000/api/user/signin', this.loginForm.value, {
+      .post<any>('http://localhost:3000/api/user/signin', this.loginForm.value, {
         withCredentials: true,
       })
       .subscribe({
-        next: (res: any) => {
+        next: (res) => {
           this.toast.success(res?.msg || 'Login Successful');
-          console.log(res);
+
+          // ✅ SAVE USER IN LOCAL STORAGE (IMPORTANT FIX)
+          localStorage.setItem('user', JSON.stringify(res.user));
+
+          // ✅ Store user in global store
           addUser({
             id: res?.user?._id,
             name: res?.user?.name,
             email: res?.user?.email,
             role: res?.user?.role,
           });
+
           this.loginForm.reset();
           this.isSubmitting.set(false);
-          this.router.navigate(['/']);
+
+          // 🔥 ROLE-BASED REDIRECT (NO PAGE RELOAD)
+          if (res?.user?.role === 'admin') {
+            this.router.navigate(['/admin']);
+          } else {
+            this.router.navigate(['/']);
+          }
         },
-        error: (err: any) => {
-          console.log(err)
+        error: (err) => {
+          console.error(err);
           this.toast.failure(err?.error?.msg || 'Login Failed');
           this.isSubmitting.set(false);
         },

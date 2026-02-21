@@ -10,8 +10,10 @@ import { SignUp } from './components/signUp/signUp';
 import { Home } from './components/home/home';
 import { About } from './components/about/about';
 import { Submit } from './components/submit/submit';
-import { Admin } from './components/admin/admin';
 import { Profile } from './components/profile/profile';
+import { Admin } from './components/admin/admin';
+import { AdminLostItems } from './components/admin/admin-lost-items/admin-lost-items';
+import { AdminFoundItems } from './components/admin/admin-found-items/admin-found-items';
 import { Overview } from './components/lost-found/overview/overview';
 import { LostItemsList } from './components/lost-found/lost-items-list/lost-items-list';
 import { FoundItemsList } from './components/lost-found/found-items-list/found-items-list';
@@ -19,6 +21,7 @@ import { MyActivity } from './components/lost-found/my-activity/my-activity';
 import { LostItemDetail } from './components/lost-found/lost-item-detail/lost-item-detail';
 
 export const routes: Routes = [
+
   // 🔹 AUTH ROUTES
   { path: 'signin', component: SignIn, canActivate: [redirectIfAuthGuard] },
   { path: 'signup', component: SignUp, canActivate: [redirectIfAuthGuard] },
@@ -34,27 +37,29 @@ export const routes: Routes = [
   {
     path: 'lost-found',
     children: [
-      // Overview page
       { path: '', component: Overview },
-
-      // Lists
       { path: 'lost', component: LostItemsList },
       { path: 'found', component: FoundItemsList },
-
-      // ✅ LOST ITEM DETAIL PAGE
       { path: 'item/:id', component: LostItemDetail },
-
-      // User activity
       { path: 'my-activity', component: MyActivity, canActivate: [authGuard] },
     ]
   },
 
-  // 🔹 ADMIN - Updated to use new AdminComponent
-  { 
-    path: 'admin', 
-    component: Admin, 
-    // canActivate: [authGuard],
-    // data: { role: 'admin' } 
+  // 🔹 ADMIN ROUTES (UPDATED WITH CHILD ROUTE)
+  {
+    path: 'admin',
+    component: Admin,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: 'lost-items',
+        component: AdminLostItems
+      },
+      {
+        path: 'found-items',
+        component: AdminFoundItems
+      }
+    ]
   },
 
   // 🔹 USER PROFILE

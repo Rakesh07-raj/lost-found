@@ -52,31 +52,57 @@ export class MyActivity implements OnInit {
         }
     }
 
-    fetchMyItems() {
-        this.loading = true;
+lostCount: number = 0;
+foundCount: number = 0;
+totalActivity: number = 0;
 
-        // Fetch all items and filter by current user
-        this.http.get<any[]>('http://localhost:3000/api/items')
-            .subscribe({
-                next: (data) => {
-                    // Filter lost items by current user
-                    this.myLostItems = data
-                        .filter(item => item.status === 'reported' && this.isMyItem(item))
-                        .map(item => this.mapItem(item));
+fetchMyItems() {
 
-                    // Filter found items by current user
-                    this.myFoundItems = data
-                        .filter(item => item.status === 'available' && this.isMyItem(item))
-                        .map(item => this.mapItem(item));
+  if (!this.currentUserId) return;
 
-                    this.loading = false;
-                },
-                error: (err) => {
-                    console.error('Error fetching items:', err);
-                    this.loading = false;
-                }
-            });
+  this.loading = true;
+
+  console.log("Current User ID:", this.currentUserId);
+
+  // ✅ 1️⃣ Get Summary (REAL BACKEND STATS)
+  this.http.get<any>(
+    `http://localhost:3000/api/items/summary/${this.currentUserId}`
+  ).subscribe({
+    next: (data) => {
+      console.log("Summary Data:", data);
+
+      this.lostCount = data.lost;
+      this.foundCount = data.found;
+      this.totalActivity = data.total;
+    },
+    error: (err) => {
+      console.error("Summary Error:", err);
     }
+  });
+
+  // ✅ 2️⃣ Get User Items
+  this.http.get<any[]>(
+    `http://localhost:3000/api/items/user/${this.currentUserId}`
+  ).subscribe({
+    next: (items) => {
+
+      this.myLostItems = items
+        .filter(item => item.status === 'reported')
+        .map(item => this.mapItem(item));
+
+      this.myFoundItems = items
+        .filter(item => item.status === 'available')
+        .map(item => this.mapItem(item));
+
+      this.loading = false;
+    },
+    error: (err) => {
+      console.error("Items Error:", err);
+      this.loading = false;
+    }
+  });
+}
+
 
     isMyItem(item: any): boolean {
         // Check if item belongs to current user
@@ -86,21 +112,21 @@ export class MyActivity implements OnInit {
             item.createdBy === this.currentUserId;
     }
 
-    mapItem(item: any): Item {
-        return {
-            id: item._id,
-            title: item.title,
-            description: item.description,
-            category: item.category,
-            location: item.location,
-            dateLost: item.dateLost,
-            dateFound: item.dateFound,
-            createdAt: item.createdAt,
-            status: item.status,
-            images: item.images,
-            userId: item.userId || item.user || item.createdBy
-        };
-    }
+  mapItem(item: any): Item {
+    return {
+        id: item._id,
+        title: item.title,
+        description: item.description,
+        category: item.category,
+        location: item.location,
+        dateLost: item.dateLost,
+        dateFound: item.dateFound,
+        createdAt: item.createdAt,
+        status: item.status || 'pending',
+        images: item.images || [],
+        userId: item.userId || item.user || item.createdBy
+    };
+}
 
     switchTab(tab: 'lost' | 'found') {
         this.activeTab = tab;
@@ -173,23 +199,22 @@ export class MyActivity implements OnInit {
         return date.toLocaleDateString();
     }
 
-    getStatusLabel(status: string): string {
-        const labels: { [key: string]: string } = {
-            'reported': 'Lost',
-            'available': 'Found',
-            'claimed': 'Claimed',
-            'pending': 'Pending'
-        };
-        return labels[status] || status;
-    }
+   getStatusLabel(status: string): string {
+    const labels: { [key: string]: string } = {
+        'pending': 'Pending Approval',
+        'rejected': 'Rejected'
+    };
+    return labels[status] || status;
+}
 
-    getStatusColor(status: string): string {
-        const colors: { [key: string]: string } = {
-            'reported': 'bg-red-100 text-red-700 border-red-200',
-            'available': 'bg-green-100 text-green-700 border-green-200',
-            'claimed': 'bg-gray-100 text-gray-700 border-gray-200',
-            'pending': 'bg-yellow-100 text-yellow-700 border-yellow-200'
-        };
-        return colors[status] || 'bg-gray-100 text-gray-700 border-gray-200';
-    }
+
+  getStatusColor(status: string): string {
+    const colors: { [key: string]: string } = {
+        'pending': 'bg-yellow-100 text-yellow-700 border-yellow-200',
+        'accepted': 'bg-green-100 text-green-700 border-green-200',
+        'rejected': 'bg-red-100 text-red-700 border-red-200'
+    };
+    return colors[status] || 'bg-gray-100 text-gray-700 border-gray-200';
+}
+
 }

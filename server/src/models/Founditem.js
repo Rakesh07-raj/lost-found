@@ -34,7 +34,7 @@ const foundItemSchema = new mongoose.Schema({
   status: {
     type: String,
     enum: ['available', 'claimed', 'returned', 'closed'],
-    default: 'available',
+    default: 'pending',
   },
   userId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -48,6 +48,7 @@ const foundItemSchema = new mongoose.Schema({
   },
   contactEmail: {
     type: String,
+    required:true
   },
   contactPhone: {
     type: String,

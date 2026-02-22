@@ -47,8 +47,8 @@ exports.getFoundItemById = async (req, res) => {
     const { id } = req.params;
 
     const foundItem = await FoundItem.findById(id)
-      .populate('userId', 'name email phone')
-      .populate('claimedBy', 'name email phone');
+      .populate('userId', 'name email')
+      .populate('claimedBy', 'name email');
 
     if (!foundItem) {
       return res.status(404).json({ message: 'Found item not found' });
@@ -76,8 +76,9 @@ exports.createFoundItem = async (req, res) => {
       timeFound: req.body.timeFound,
       location: req.body.location,
       name: req.body.name,
-      email: req.body.email,
-      photos: req.files ? req.files.map(file => file.path) : [],
+      contactEmail: req.body.email || req.body.contactEmail, // form sends 'email', model stores 'contactEmail'
+      contactPhone: req.body.phone || req.body.contactPhone,
+      images: req.files ? req.files.map(file => file.path) : [],
       userId: req.user._id
     };
 
@@ -131,7 +132,7 @@ exports.updateFoundItem = async (req, res) => {
 
     // Update photos if new ones uploaded
     if (req.files && req.files.length > 0) {
-      foundItem.photos = req.files.map(file => file.path);
+      foundItem.images = req.files.map(file => file.path);
     }
 
     await foundItem.save();
@@ -187,17 +188,28 @@ exports.claimFoundItem = async (req, res) => {
       return res.status(404).json({ message: 'Found item not found' });
     }
 
-    if (foundItem.status !== 'available') {
+    if (!['reported', 'pending', 'available', 'accepted'].includes(foundItem.status)) {
       return res.status(400).json({ message: 'Item is not available for claiming' });
     }
 
     foundItem.claimedBy = req.user._id;
-    foundItem.status = 'claimed';
+    foundItem.status = 'claim-pending';
 
     await foundItem.save();
 
+    // Notify the FINDER that someone claimed their found item
+    const Notification = require('../models/notification');
+    await Notification.create({
+      recipient: foundItem.userId,
+      title: 'New Ownership Claim',
+      message: `Someone has claimed ownership of the item "${foundItem.title}" you found. Admin is verifying the claim.`,
+      type: 'info',
+      relatedItem: foundItem._id,
+      itemModel: 'FoundItem'
+    });
+
     res.status(200).json({
-      message: 'Item claimed successfully',
+      message: 'Claim submitted! Admin will verify your claim, then you and the finder will be notified.',
       foundItem
     });
   } catch (error) {
@@ -269,5 +281,26 @@ exports.searchFoundItems = async (req, res) => {
       message: 'Error searching found items',
       error: error.message
     });
+  }
+};
+
+/* ================================
+   CLOSE CASE
+================================ */
+exports.closeFoundItem = async (req, res) => {
+  try {
+    const item = await FoundItem.findById(req.params.id);
+    if (!item) return res.status(404).json({ message: 'Item not found' });
+
+    // Only reporter (finder) can close
+    if (item.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Only the reporter can close this case' });
+    }
+
+    item.status = 'closed';
+    await item.save();
+    res.status(200).json({ message: 'Case marked as closed/resolved', item });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to close item', error: err.message });
   }
 };

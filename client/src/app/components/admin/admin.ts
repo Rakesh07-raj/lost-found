@@ -1,79 +1,31 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Router  , RouterModule} from '@angular/router';
+import { Component, OnInit, signal } from '@angular/core';
+import { HttpClientModule } from '@angular/common/http';
+import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { userStore, removeUser } from '../../../store/user.store';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule , RouterModule],
+  imports: [CommonModule, RouterModule, HttpClientModule],
   templateUrl: './admin.html',
+  styleUrls: ['./admin.css'],
 })
 export class Admin implements OnInit {
+  today = signal<string>(new Date().toDateString());
+  readonly user = userStore;
 
-  today: string = new Date().toDateString();
-
-  stats = {
-    totalLost: 0,
-    totalFound: 0,
-    totalUsers: 0,
-    resolvedCases: 0,
-  };
-
-  loading = true;
-
-  constructor(
-    private http: HttpClient,
-    private router: Router,
-    private cdr: ChangeDetectorRef   // ✅ IMPORTANT
-  ) {}
+  constructor(private router: Router) {}
 
   ngOnInit(): void {
-
-    const storedUser = localStorage.getItem('user');
-
-    if (!storedUser) {
+    const u = this.user();
+    if (!u.id || u.role !== 'admin') {
       this.router.navigate(['/signin']);
-      return;
     }
-
-    const user = JSON.parse(storedUser);
-
-    if (user.role !== 'admin') {
-      this.router.navigate(['/']);
-      return;
-    }
-
-    this.loadStats();
   }
 
-  loadStats() {
-    this.http
-      .get<any>('http://localhost:3000/api/admin/stats', {
-        withCredentials: true,
-      })
-      .subscribe({
-        next: (data) => {
-          this.stats = data;
-          this.loading = false;
-
-          // ✅ Tell Angular to re-check the view safely
-          this.cdr.detectChanges();
-        },
-        error: (err) => {
-          console.error('Failed to load stats', err);
-          this.loading = false;
-
-          if (err.status === 401) {
-            localStorage.clear();
-            this.router.navigate(['/signin']);
-          }
-        },
-      });
-  }
-
-  logout() {
-    localStorage.clear();
+  handleLogout() {
+    removeUser();
     this.router.navigate(['/signin']);
   }
 }

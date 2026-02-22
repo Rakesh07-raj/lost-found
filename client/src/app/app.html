@@ -1,14 +1,9 @@
 @if (isLoading()) {
-
   <!-- Full Screen Loader -->
   <div class="fixed inset-0 flex items-center justify-center bg-white z-[60]">
-    <div
-      class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#6D28D9]">
-    </div>
+    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#6D28D9]"></div>
   </div>
-
 } @else {
-
   <!-- Navbar (Hidden on Login, Register, Admin pages) -->
   @if (!isAuthPage()) {
     <app-navbar></app-navbar>
@@ -25,10 +20,11 @@
   }
 
   <!-- Toast Notifications -->
-  <ngx-sonner-toaster
-    position="bottom-left"
-    theme="dark"
-    richColors>
-  </ngx-sonner-toaster>
+  <ngx-sonner-toaster position="bottom-left" theme="dark" richColors> </ngx-sonner-toaster>
 
+  <!-- AI Chatbot (hidden on auth/admin pages) -->
+  @if (!isAuthPage()) {
+    
+    <app-chatbot></app-chatbot>
+  }
 }

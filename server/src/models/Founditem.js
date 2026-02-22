@@ -33,8 +33,8 @@ const foundItemSchema = new mongoose.Schema({
   }],
   status: {
     type: String,
-    enum: ['available', 'claimed', 'returned', 'closed'],
-    default: 'pending',
+    enum: ['reported', 'pending', 'accepted', 'rejected', 'available', 'claim-pending', 'claimed', 'returned', 'closed'],
+    default: 'reported',
   },
   userId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -48,7 +48,7 @@ const foundItemSchema = new mongoose.Schema({
   },
   contactEmail: {
     type: String,
-    required:true
+    required: true
   },
   contactPhone: {
     type: String,

@@ -36,13 +36,18 @@ const lostItemSchema = new mongoose.Schema({
   }],
   status: {
     type: String,
-    enum: ['reported', 'found', 'claimed', 'closed'],
+    enum: ['reported', 'recovery-pending', 'found', 'rejected', 'claimed', 'closed'],
     default: 'reported',
   },
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true, // User who reported the lost item
+  },
+  claimedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null, // User who found the lost item
   },
   contactEmail: {
     type: String,

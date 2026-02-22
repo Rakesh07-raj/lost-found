@@ -5,6 +5,7 @@ exports.getAllLostItems = async (req, res) => {
   try {
     const lostItems = await LostItem.find()
       .populate('userId', 'name email')
+      .populate('claimedBy', 'name email')
       .sort({ createdAt: -1 });
 
     res.status(200).json(lostItems);
@@ -31,7 +32,8 @@ exports.getLostItemById = async (req, res) => {
   try {
     const { id } = req.params;
     const lostItem = await LostItem.findById(id)
-      .populate('userId', 'name email phone');
+      .populate('userId', 'name email phone')
+      .populate('claimedBy', 'name email phone');
 
     if (!lostItem) {
       return res.status(404).json({ message: 'Lost item not found' });
@@ -158,6 +160,48 @@ exports.markAsFound = async (req, res) => {
   }
 };
 
+// Verify I found this
+exports.verifyFoundItem = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const lostItem = await LostItem.findById(id);
+
+    if (!lostItem) {
+      return res.status(404).json({ message: 'Lost item not found' });
+    }
+
+    if (lostItem.status === 'found') {
+      return res.status(400).json({ message: 'This item has already been found' });
+    }
+
+    if (lostItem.userId.toString() === req.user._id.toString()) {
+      return res.status(400).json({ message: 'You cannot claim your own lost item' });
+    }
+
+    lostItem.claimedBy = req.user._id;
+    lostItem.status = 'recovery-pending';
+    await lostItem.save();
+
+    // Notify the OWNER that someone claims to have found their item
+    const Notification = require('../models/notification');
+    await Notification.create({
+      recipient: lostItem.userId,
+      title: 'Item Found Report',
+      message: `Someone has reported finding your item "${lostItem.title}". Admin is verifying the report.`,
+      type: 'info',
+      relatedItem: lostItem._id,
+      itemModel: 'LostItem'
+    });
+
+    res.status(200).json({
+      message: 'Thank you! Admin will verify your report, then you and the owner will be notified.',
+      lostItem,
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Operation failed', error: error.message });
+  }
+};
+
 // Search lost items
 exports.searchLostItems = async (req, res) => {
   try {
@@ -187,5 +231,24 @@ exports.searchLostItems = async (req, res) => {
     res.status(200).json(lostItems);
   } catch (error) {
     res.status(500).json({ message: 'Error searching lost items', error: error.message });
+  }
+};
+
+// Close case
+exports.closeLostItem = async (req, res) => {
+  try {
+    const item = await LostItem.findById(req.params.id);
+    if (!item) return res.status(404).json({ message: 'Item not found' });
+
+    // Only owner can close
+    if (item.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Only the owner can close this case' });
+    }
+
+    item.status = 'closed';
+    await item.save();
+    res.status(200).json({ message: 'Case marked as closed/resolved', item });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to close item', error: err.message });
   }
 };

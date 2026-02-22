@@ -22,10 +22,9 @@ interface Item {
   standalone: true,
   templateUrl: './found-items-list.html',
   styleUrls: ['./found-items-list.css'],
-  imports: [CommonModule, FormsModule, RouterModule, HttpClientModule]
+  imports: [CommonModule, FormsModule, RouterModule, HttpClientModule],
 })
 export class FoundItemsList implements OnInit {
-
   allItems: Item[] = [];
   filteredItems: Item[] = [];
 
@@ -43,12 +42,12 @@ export class FoundItemsList implements OnInit {
     'Clothing',
     'Accessories',
     'Keys',
-    'Other'
+    'Other',
   ];
 
   constructor(
     private router: Router,
-    private http: HttpClient
+    private http: HttpClient,
   ) {}
 
   ngOnInit(): void {
@@ -69,31 +68,32 @@ export class FoundItemsList implements OnInit {
   }
 
   fetchAllFoundItems(): void {
-    this.http.get<any[]>('http://localhost:3000/api/found')
-      .subscribe({
-        next: (data) => {
-          this.allItems = data
-            .filter(item => {
-              const itemUserId = item.userId?._id || item.userId;
-              return itemUserId !== this.currentUserId;
-            })
-            .map(item => ({
-              id: item._id,
-              title: item.title,
-              description: item.description,
-              category: item.category,
-              location: item.location,
-              dateFound: item.dateFound,
-              createdAt: item.createdAt,
-              status: item.status,
-              images: item.images || [],
-              userId: item.userId?._id || item.userId
-            }));
+    this.http.get<any[]>('http://localhost:3000/api/found').subscribe({
+      next: (data) => {
+        // Show items that are open for claiming (not closed, not already in a final state)
+        const openStatuses = ['reported', 'accepted', 'available', 'pending'];
+        this.allItems = data
+          .filter((item) => {
+            const itemUserId = item.userId?._id || item.userId;
+            return itemUserId !== this.currentUserId && openStatuses.includes(item.status);
+          })
+          .map((item) => ({
+            id: item._id,
+            title: item.title,
+            description: item.description,
+            category: item.category,
+            location: item.location,
+            dateFound: item.dateFound,
+            createdAt: item.createdAt,
+            status: item.status,
+            images: item.images || [],
+            userId: item.userId?._id || item.userId,
+          }));
 
-          this.filteredItems = [...this.allItems];
-        },
-        error: (err) => console.error('Error fetching found items:', err)
-      });
+        this.filteredItems = [...this.allItems];
+      },
+      error: (err) => console.error('Error fetching found items:', err),
+    });
   }
 
   applyFilters(): void {
@@ -101,15 +101,16 @@ export class FoundItemsList implements OnInit {
 
     if (this.searchQuery.trim()) {
       const query = this.searchQuery.toLowerCase();
-      filtered = filtered.filter(item =>
-        item.title.toLowerCase().includes(query) ||
-        item.description.toLowerCase().includes(query) ||
-        item.location.toLowerCase().includes(query)
+      filtered = filtered.filter(
+        (item) =>
+          item.title.toLowerCase().includes(query) ||
+          item.description.toLowerCase().includes(query) ||
+          item.location.toLowerCase().includes(query),
       );
     }
 
     if (this.selectedCategory) {
-      filtered = filtered.filter(item => item.category === this.selectedCategory);
+      filtered = filtered.filter((item) => item.category === this.selectedCategory);
     }
 
     this.filteredItems = filtered;
@@ -128,7 +129,7 @@ export class FoundItemsList implements OnInit {
   }
 
   navigateToDetail(itemId: string): void {
-    this.router.navigate(['/lost-found/item', itemId]);
+    this.router.navigate(['/lost-found/item', itemId], { queryParams: { type: 'found' } });
   }
 
   goBack(): void {
@@ -140,7 +141,7 @@ export class FoundItemsList implements OnInit {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric'
+      day: 'numeric',
     });
   }
 

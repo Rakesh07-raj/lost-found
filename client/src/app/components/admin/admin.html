@@ -1,115 +1,139 @@
-<div class="min-h-screen bg-gray-50 flex">
+<div class="flex min-h-screen bg-[#fafafa] text-slate-600 font-sans selection:bg-slate-100">
+  <!-- MINIMALIST SIDEBAR -->
+  <aside
+    class="w-64 bg-white border-r border-slate-200 flex flex-col sticky top-0 h-screen transition-none"
+  >
+    <div class="p-8 pb-4">
+      <div class="flex items-center gap-2 mb-10 px-1">
+        <div
+          class="w-6 h-6 bg-slate-800 rounded flex items-center justify-center text-white text-[10px] font-bold"
+        >
+          A
+        </div>
+        <span class="font-semibold text-slate-800 tracking-tight text-[15px]">Admin Console</span>
+      </div>
 
-  <!-- SIDEBAR - Modern Dark -->
-  <aside class="w-64 bg-gradient-to-b from-gray-900 to-gray-800 shadow-xl hidden md:flex flex-col">
-    <div class="px-6 py-6 border-b border-gray-700">
-      <h2 class="text-2xl font-bold text-white tracking-tight">CampusFind</h2>
-      <p class="text-xs text-gray-400 mt-1">Administrator</p>
+      <nav class="space-y-1">
+        <a
+          routerLink="/admin"
+          routerLinkActive="bg-slate-50 text-slate-900 border-slate-200"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-none border border-transparent"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <rect width="7" height="7" x="3" y="3" rx="1" />
+            <rect width="7" height="7" x="14" y="3" rx="1" />
+            <rect width="7" height="7" x="14" y="14" rx="1" />
+            <rect width="7" height="7" x="3" y="14" rx="1" />
+          </svg>
+          Overview
+        </a>
+        <a
+          routerLink="/admin/lost-items"
+          routerLinkActive="bg-slate-50 text-slate-900 border-slate-200"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-none border border-transparent"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          Lost Items
+        </a>
+        <a
+          routerLink="/admin/found-items"
+          routerLinkActive="bg-slate-50 text-slate-900 border-slate-200"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-none border border-transparent"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path
+              d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"
+            />
+            <path d="m3.3 7 8.7 5 8.7-5M12 22V12" />
+          </svg>
+          Found Items
+        </a>
+        <a
+          routerLink="/admin/users"
+          routerLinkActive="bg-slate-50 text-slate-900 border-slate-200"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-none border border-transparent"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+          </svg>
+          Users
+        </a>
+      </nav>
     </div>
 
-    <nav class="flex-1 px-4 py-6 space-y-1">
-      <!-- Dashboard (active) -->
-      <a
-        routerLink="/admin"
-        class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-medium shadow-md hover:bg-indigo-700 transition-colors"
-      >
-        <span class="text-lg">📊</span> Dashboard
-      </a>
-
-      <!-- Lost Items -->
-      <a
-        routerLink="/admin/lost-items"
-        class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-300 hover:bg-gray-700 hover:text-white text-sm font-medium transition-colors"
-      >
-        <span class="text-lg">🔍</span> Lost Items
-      </a>
-
-      <!-- Future pages (disabled style) -->
-      <a 
-          routerLink="/admin/found-items"
-        class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-500 text-sm font-medium cursor-not-allowed"
-      >
-        <span class="text-lg">📦</span> Found Items
-      </a>
-
-      <a
-        class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-500 text-sm font-medium cursor-not-allowed"
-      >
-        <span class="text-lg">👥</span> Users
-      </a>
-    </nav>
-
-    <div class="px-4 py-5 border-t border-gray-700">
+    <div class="mt-auto p-8 pt-4">
       <button
-        (click)="logout()"
-        class="w-full bg-red-600 hover:bg-red-700 text-white text-sm font-medium py-2.5 rounded-xl shadow-md transition-colors"
+        (click)="handleLogout()"
+        class="w-full flex items-center justify-center gap-2 px-3 py-2.5 border border-slate-200 rounded-xl text-[13px] font-medium text-slate-500 transition-none"
       >
-        ← Logout
+        Logout
       </button>
     </div>
   </aside>
 
-  <!-- MAIN CONTENT -->
-  <main class="flex-1 p-8">
-
-    <!-- HEADER with greeting and date -->
-    <div class="flex items-center justify-between mb-8">
+  <!-- MAIN AREA -->
+  <main class="flex-1 min-w-0">
+    <header
+      class="h-16 px-10 flex items-center justify-between border-b border-slate-200 bg-white sticky top-0 z-20"
+    >
       <div>
-        <h1 class="text-3xl font-bold text-gray-800">
-          Welcome back, Admin
-        </h1>
-        <p class="text-gray-500 text-sm mt-1">Here's what's happening with your platform today.</p>
+        <h1 class="text-[13px] font-semibold text-slate-800">{{ today() }}</h1>
       </div>
-      <div class="bg-white px-4 py-2 rounded-xl shadow-sm border border-gray-100">
-        <span class="text-sm font-medium text-gray-600">{{ today }}</span>
-      </div>
-    </div>
 
-    <!-- DASHBOARD STATS - Enhanced Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-
-      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow">
-        <div class="flex items-center justify-between">
-          <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Lost Items</p>
-          <span class="text-2xl">📋</span>
+      <div class="flex items-center gap-4">
+        <div class="text-right">
+          <p class="text-[13px] font-semibold text-slate-800 capitalize">{{ user().name }}</p>
+          <p class="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
+            {{ user().role }}
+          </p>
         </div>
-        <h3 class="text-3xl font-bold text-gray-800 mt-3">{{ stats.totalLost }}</h3>
-        <div class="mt-2 text-xs text-gray-400">Total reported lost items</div>
-      </div>
-
-      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow">
-        <div class="flex items-center justify-between">
-          <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Found Items</p>
-          <span class="text-2xl">✅</span>
+        <div class="w-8 h-8 rounded-full overflow-hidden border border-slate-200 bg-slate-50">
+          <img
+            src="https://ui-avatars.com/api/?name={{
+              user().name
+            }}&background=f1f5f9&color=64748b&bold=true"
+            class="w-full h-full object-cover"
+            alt="profile"
+          />
         </div>
-        <h3 class="text-3xl font-bold text-gray-800 mt-3">{{ stats.totalFound }}</h3>
-        <div class="mt-2 text-xs text-gray-400">Items marked as found</div>
       </div>
+    </header>
 
-      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow">
-        <div class="flex items-center justify-between">
-          <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Resolved</p>
-          <span class="text-2xl">🎉</span>
-        </div>
-        <h3 class="text-3xl font-bold text-green-600 mt-3">{{ stats.resolvedCases }}</h3>
-        <div class="mt-2 text-xs text-gray-400">Successfully closed cases</div>
-      </div>
-
-      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow">
-        <div class="flex items-center justify-between">
-          <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Users</p>
-          <span class="text-2xl">👤</span>
-        </div>
-        <h3 class="text-3xl font-bold text-gray-800 mt-3">{{ stats.totalUsers }}</h3>
-        <div class="mt-2 text-xs text-gray-400">Registered accounts</div>
-      </div>
-
-    </div>
-
-    <!-- CHILD ROUTES CONTAINER (e.g., Lost Items Table) -->
-    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
+    <div class="p-10 max-w-[1400px]">
       <router-outlet></router-outlet>
     </div>
-
   </main>
 </div>

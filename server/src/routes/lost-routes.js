@@ -71,4 +71,19 @@ router.patch(
   lostController.markAsFound
 );
 
+// Verify current user found this lost item
+// PATCH /api/lost/:id/verify-found
+router.patch(
+  '/:id/verify-found',
+  handleCheckAuthentication,
+  lostController.verifyFoundItem
+);
+
+// Close lost item case (Mark recovered)
+router.patch(
+  '/:id/close',
+  handleCheckAuthentication,
+  lostController.closeLostItem
+);
+
 module.exports = router;

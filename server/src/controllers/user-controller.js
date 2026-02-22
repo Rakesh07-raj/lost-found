@@ -1,4 +1,6 @@
 const User = require("../models/user-model");
+const LostItem = require("../models/lostitem");
+const FoundItem = require("../models/Founditem");
 const { generateTokenAndSendCookie } = require("../utils/auth");
 
 
@@ -31,7 +33,7 @@ const handleUserSignUp = async (req, res) => {
                 _id: user._id,
                 name: user.name,
                 email: user.email,
-                role: "user"
+                role: user.role
             }
         });
 
@@ -89,7 +91,7 @@ const handleUserSignIn = async (req, res) => {
                 _id: user._id,
                 name: user.name,
                 email: user.email,
-                role: "user"
+                role: user.role
             }
         });
 
@@ -151,9 +153,49 @@ const handleLogoutUser = async (req, res) => {
 
 
 
+// ==============================
+// 📜 GET USER HISTORY
+// ==============================
+const handleGetUserHistory = async (req, res) => {
+    try {
+        if (!req.user) {
+            return res.status(401).json({ msg: "Unauthorized" });
+        }
+        const userId = req.user._id;
+
+        const lostHistory = await LostItem.find({
+            $or: [
+                { userId: userId },
+                { claimedBy: userId }
+            ],
+            status: { $in: ['found', 'closed'] }
+        }).populate('userId claimedBy', 'name email');
+
+        const foundHistory = await FoundItem.find({
+            $or: [
+                { userId: userId },
+                { claimedBy: userId }
+            ],
+            status: { $in: ['claimed', 'closed'] }
+        }).populate('userId claimedBy', 'name email');
+
+        return res.status(200).json({
+            lost: lostHistory,
+            found: foundHistory
+        });
+
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({
+            msg: `Internal Server Error : ${err.message}`
+        });
+    }
+};
+
 module.exports = {
     handleUserSignUp,
     handleUserSignIn,
     handleGetCurrentUser,
-    handleLogoutUser
+    handleLogoutUser,
+    handleGetUserHistory
 };

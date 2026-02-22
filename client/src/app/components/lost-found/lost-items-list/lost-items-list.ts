@@ -13,7 +13,7 @@ interface Item {
   dateLost?: string;
   createdAt: string;
   status: string;
-  photos?: string[];
+  images?: string[];
   userId?: string;
 }
 
@@ -22,10 +22,9 @@ interface Item {
   standalone: true,
   templateUrl: './lost-items-list.html',
   styleUrls: ['./lost-items-list.css'],
-  imports: [CommonModule, FormsModule, RouterModule, HttpClientModule]
+  imports: [CommonModule, FormsModule, RouterModule, HttpClientModule],
 })
 export class LostItemsList implements OnInit {
-
   allItems: Item[] = [];
   filteredItems: Item[] = [];
 
@@ -40,12 +39,12 @@ export class LostItemsList implements OnInit {
     'Clothing',
     'Accessories',
     'Keys',
-    'Other'
+    'Other',
   ];
 
   constructor(
     private router: Router,
-    private http: HttpClient
+    private http: HttpClient,
   ) {}
 
   ngOnInit(): void {
@@ -73,29 +72,33 @@ export class LostItemsList implements OnInit {
   // Fetch all lost items
   // ---------------------------
   fetchAllLostItems(): void {
-    this.http.get<any[]>('http://localhost:3000/api/lost', {
-      withCredentials: true
-    }).subscribe({
-      next: (data) => {
-        this.allItems = data.map(item => ({
-          id: item._id, // IMPORTANT
-          title: item.title,
-          description: item.description,
-          category: item.category,
-          location: item.location,
-          dateLost: item.dateLost,
-          createdAt: item.createdAt,
-          status: item.status,
-          photos: item.photos,
-          userId: item.userId?._id || item.userId
-        }));
+    this.http
+      .get<any[]>('http://localhost:3000/api/lost', {
+        withCredentials: true,
+      })
+      .subscribe({
+        next: (data) => {
+          this.allItems = data
+            .filter((item) => item.status !== 'closed')
+            .map((item) => ({
+              id: item._id, // IMPORTANT
+              title: item.title,
+              description: item.description,
+              category: item.category,
+              location: item.location,
+              dateLost: item.dateLost,
+              createdAt: item.createdAt,
+              status: item.status,
+              images: item.images,
+              userId: item.userId?._id || item.userId,
+            }));
 
-        this.filteredItems = [...this.allItems];
-      },
-      error: (err) => {
-        console.error('Error fetching lost items:', err);
-      }
-    });
+          this.filteredItems = [...this.allItems];
+        },
+        error: (err) => {
+          console.error('Error fetching lost items:', err);
+        },
+      });
   }
 
   // ---------------------------
@@ -106,15 +109,16 @@ export class LostItemsList implements OnInit {
 
     if (this.searchQuery.trim()) {
       const query = this.searchQuery.toLowerCase();
-      filtered = filtered.filter(item =>
-        item.title.toLowerCase().includes(query) ||
-        item.description.toLowerCase().includes(query) ||
-        item.location.toLowerCase().includes(query)
+      filtered = filtered.filter(
+        (item) =>
+          item.title.toLowerCase().includes(query) ||
+          item.description.toLowerCase().includes(query) ||
+          item.location.toLowerCase().includes(query),
       );
     }
 
     if (this.selectedCategory) {
-      filtered = filtered.filter(item => item.category === this.selectedCategory);
+      filtered = filtered.filter((item) => item.category === this.selectedCategory);
     }
 
     this.filteredItems = filtered;
@@ -130,7 +134,7 @@ export class LostItemsList implements OnInit {
   // Navigation
   // ---------------------------
   navigateToDetail(itemId: string): void {
-    this.router.navigate(['/lost-found/item', itemId]);
+    this.router.navigate(['/lost-found/item', itemId], { queryParams: { type: 'lost' } });
   }
 
   goBack(): void {
@@ -146,7 +150,7 @@ export class LostItemsList implements OnInit {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric'
+      day: 'numeric',
     });
   }
 

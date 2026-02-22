@@ -27,6 +27,7 @@ router.put(
 router.delete('/:id', handleCheckAuthentication, foundController.deleteFoundItem);
 router.patch('/:id/claim', handleCheckAuthentication, foundController.claimFoundItem);
 router.patch('/:id/mark-returned', handleCheckAuthentication, foundController.markAsReturned);
+router.patch('/:id/close', handleCheckAuthentication, foundController.closeFoundItem);
 
 // User-specific routes
 router.get('/user/:userId', handleCheckAuthentication, foundController.getUserFoundItems);
